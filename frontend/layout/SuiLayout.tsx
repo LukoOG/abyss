@@ -1,25 +1,47 @@
 "use client";
 
+import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { SuiClientProvider, WalletProvider } from '@mysten/dapp-kit';
+import { SuiClientProvider, WalletProvider, useSuiClientContext, createNetworkConfig } from '@mysten/dapp-kit';
 import { getFullnodeUrl } from '@mysten/sui/client';
+import { isEnokiNetwork, registerEnokiWallets } from '@mysten/enoki';
 
 const queryClient = new QueryClient()
-const networks = {
-  devnet: { url: getFullnodeUrl('devnet') },
-  testnet: { url: getFullnodeUrl('testnet') }
-}
+const { networkConfig } = createNetworkConfig({
+	testnet: { url: getFullnodeUrl('testnet') },
+	mainnet: { url: getFullnodeUrl('mainnet') },
+});
 
 export default function SuiLayoutProvider (
     { children} : { children: React.ReactNode}
 ) {
     return(
     <QueryClientProvider client={queryClient}>
-        <SuiClientProvider networks={networks} defaultNetwork='testnet'>
+        <SuiClientProvider networks={networkConfig} defaultNetwork='testnet'>
+			<RegisterEnokiWallets />
             <WalletProvider autoConnect={true}>
                 {children}
             </WalletProvider>
         </SuiClientProvider>
     </QueryClientProvider> 
     )
+}
+
+function RegisterEnokiWallets() {
+	const { client, network } = useSuiClientContext();
+	useEffect(() => {
+		if (!isEnokiNetwork(network)) return;
+		const { unregister } = registerEnokiWallets({
+			apiKey: process.env.ENOKI_PUBLIC_KEY!,
+			providers: {
+				google: {
+					clientId: process.env.GOOGLE_CLIENT_ID!,
+				}
+			},
+			client,
+			network,
+		});
+		return unregister;
+	}, [client, network]);
+	return null;
 }

@@ -35,10 +35,11 @@ interface ClaimSheetProps {
  */
 export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
 	const currentAccount = useCurrentAccount();
-	const { connect } = useConnectWallet();
+	const { mutate: connect } = useConnectWallet();
 	
 	const wallets = useWallets().filter(isEnokiWallet);
-	
+	//console.log(useWallets())
+	//console.log(connect)
 	const walletsByProvider = wallets.reduce(
 		(map, wallet) => map.set(wallet.provider, wallet),
 		new Map<AuthProvider, EnokiWallet>(),
