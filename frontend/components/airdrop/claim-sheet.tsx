@@ -12,6 +12,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Airdrop } from "./types";
 import { AirdropMeta } from "./airdrop-meta";
 import { ClaimSteps } from "./claim-steps";
+import { enoki } from "@/lib/enoki";
+import { useConnectWallet, useCurrentAccount, useWallets } from '@mysten/dapp-kit';
+import { isEnokiWallet, EnokiWallet, AuthProvider } from '@mysten/enoki';
+import { type EnokiWallet } from '@mysten/enoki';
 
 interface ClaimSheetProps {
   airdrop: Airdrop | null;
@@ -30,6 +34,22 @@ interface ClaimSheetProps {
  * - Scrollable content with proper height calculation
  */
 export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
+	const currentAccount = useCurrentAccount();
+	const { connect } = useConnectWallet();
+	
+	const wallets = useWallets().filter(isEnokiWallet);
+	
+	const walletsByProvider = wallets.reduce(
+		(map, wallet) => map.set(wallet.provider, wallet),
+		new Map<AuthProvider, EnokiWallet>(),
+	);
+	const googleWallet = walletsByProvider.get('google');
+	
+	const handleClaimClick = () => {
+		if(!currentAccount) return;
+		console.log("ready to claim for", currentAccount.address)
+	}
+	
   // Prevent background scroll when sheet is open
   useEffect(() => {
     if (isOpen) {
@@ -44,6 +64,8 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
   }, [isOpen]);
 
   if (!airdrop) return null;
+  
+  const shortAddress = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)}`
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -151,14 +173,43 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
         </ScrollArea>
 
         {/* Sticky CTA Footer - Always visible */}
-        <div className="sticky bottom-0 flex-shrink-0 border-t border-gray-800 px-4 sm:px-6 py-3 sm:py-4 bg-black z-10">
-          <Button
-            className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11"
-            disabled={airdrop.status !== "live"}
-          >
-            {airdrop.status === "live" ? "Claim Now" : "Coming Soon"}
-          </Button>
-        </div>
+		<div className="sticky bottom-0 flex-shrink-0 border-t border-gray-800 px-4 sm:px-6 py-3 sm:py-4 bg-black z-10">
+		  {!currentAccount ? (
+			// 🔐 Not signed in
+			googleWallet ? (
+			  <button
+				onClick={() => connect({ wallet: googleWallet })}
+				className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11 rounded-md"
+			  >
+				Sign in with Google
+			  </button>
+			) : (
+			  <p className="text-sm text-gray-400 text-center">
+				Google login unavailable
+			  </p>
+			)
+		  ) : (
+			// ✅ Signed in
+			<div className="space-y-2">
+			  {/* Connected address */}
+			  <div className="text-xs text-gray-400 text-center">
+				Connected as{" "}
+				<span className="text-white font-mono">
+				  {shortAddress(currentAccount.address)}
+				</span>
+			  </div>
+
+			  {/* Claim button */}
+			  <Button
+				className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11"
+				disabled={airdrop.status !== "live"}
+				onClick={handleClaimClick}
+			  >
+				{airdrop.status === "live" ? "Claim Now" : "Coming Soon"}
+			  </Button>
+			</div>
+		  )}
+		</div>
       </SheetContent>
     </Sheet>
   );

@@ -12,11 +12,14 @@ export default function AirdropPage() {
   const [message, setMessage] = useState("");
   const [generatedLink, setGeneratedLink] = useState("");
   const [copied, setCopied] = useState(false);
+  
+  const base_url = window.location.origin;
+  consol.log(base_url);
 
   const handleCreateAirdrop = (e: React.FormEvent) => {
     e.preventDefault();
     // Generate a mock airdrop link
-    const link = `https://abyss.app/claim/${Math.random().toString(36).substring(2, 15)}`;
+    const link = `${base_url}/${Math.random().toString(36).substring(2, 15)}`;
     setGeneratedLink(link);
   };
 
