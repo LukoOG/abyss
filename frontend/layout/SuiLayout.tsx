@@ -32,10 +32,10 @@ function RegisterEnokiWallets() {
 	useEffect(() => {
 		if (!isEnokiNetwork(network)) return;
 		const { unregister } = registerEnokiWallets({
-			apiKey: process.env.NEXT_PUBLIC_ENOKI_PUBLIC_KEY,
+			apiKey: process.env.NEXT_PUBLIC_ENOKI_PUBLIC_KEY!,
 			providers: {
 				google: {
-					clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+					clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
 				}
 			},
 			client,

@@ -16,7 +16,7 @@ export default function AirdropPage() {
   const handleCreateAirdrop = (e: React.FormEvent) => {
     e.preventDefault();
     // Generate a mock airdrop link
-    const link = `${base_url}/${Math.random().toString(36).substring(2, 15)}`;
+    const link = `${window.location.origin}/${Math.random().toString(36).substring(2, 15)}`;
     setGeneratedLink(link);
   };
 

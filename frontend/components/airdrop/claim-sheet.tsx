@@ -14,7 +14,7 @@ import { AirdropMeta } from "./airdrop-meta";
 import { ClaimSteps } from "./claim-steps";
 import { enoki } from "@/lib/enoki";
 import { useConnectWallet, useSignAndExecuteTransaction, useCurrentAccount, useWallets } from '@mysten/dapp-kit';
-import { isEnokiWallet, EnokiWallet, AuthProvider } from '@mysten/enoki';
+import { isEnokiWallet, AuthProvider } from '@mysten/enoki';
 import { type EnokiWallet } from '@mysten/enoki';
 import { Transaction } from '@mysten/sui/transactions';
 
