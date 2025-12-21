@@ -12,7 +12,7 @@ import type { Airdrop, TimelineItem } from "./types";
 const AIRDROP_CARDS: Airdrop[] = [
   {
     id: "1",
-    title: "AquaDrop Genesis Airdrop",
+    title: "AquaDrop Genesis NFT",
     time: "Live Now",
     status: "live",
     project: "AquaDrop Protocol",
