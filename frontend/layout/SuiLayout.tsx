@@ -17,7 +17,7 @@ export default function SuiLayoutProvider (
 ) {
     return(
     <QueryClientProvider client={queryClient}>
-        <SuiClientProvider networks={networkConfig} defaultNetwork='devnet'>
+        <SuiClientProvider networks={networkConfig} defaultNetwork='testnet'>
 			<RegisterEnokiWallets />
             <WalletProvider autoConnect={true}>
                 {children}
