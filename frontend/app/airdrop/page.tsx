@@ -12,9 +12,6 @@ export default function AirdropPage() {
   const [message, setMessage] = useState("");
   const [generatedLink, setGeneratedLink] = useState("");
   const [copied, setCopied] = useState(false);
-  
-  const base_url = window.location.origin;
-  consol.log(base_url);
 
   const handleCreateAirdrop = (e: React.FormEvent) => {
     e.preventDefault();

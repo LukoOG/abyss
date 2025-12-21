@@ -13,9 +13,10 @@ import type { Airdrop } from "./types";
 import { AirdropMeta } from "./airdrop-meta";
 import { ClaimSteps } from "./claim-steps";
 import { enoki } from "@/lib/enoki";
-import { useConnectWallet, useCurrentAccount, useWallets } from '@mysten/dapp-kit';
+import { useConnectWallet, useSignAndExecuteTransaction, useCurrentAccount, useWallets } from '@mysten/dapp-kit';
 import { isEnokiWallet, EnokiWallet, AuthProvider } from '@mysten/enoki';
 import { type EnokiWallet } from '@mysten/enoki';
+import { Transaction } from '@mysten/sui/transactions';
 
 interface ClaimSheetProps {
   airdrop: Airdrop | null;
@@ -36,20 +37,46 @@ interface ClaimSheetProps {
 export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
 	const currentAccount = useCurrentAccount();
 	const { mutate: connect } = useConnectWallet();
+	const { mutateAsync: signAndExecuteTransaction } = useSignAndExecuteTransaction();
 	
 	const wallets = useWallets().filter(isEnokiWallet);
-	//console.log(useWallets())
-	//console.log(connect)
-	
+		
 	const walletsByProvider = wallets.reduce(
 		(map, wallet) => map.set(wallet.provider, wallet),
 		new Map<AuthProvider, EnokiWallet>(),
 	);
 	const googleWallet = walletsByProvider.get('google');
 	
-	const handleClaimClick = () => {
+	const genesis_image = "https://api.dicebear.com/7.x/shapes/svg?seed=AquaDrop&size=300&backgroundColor=0d9488,10b981,059669"
+	
+	const handleClaimClick = async () => {
 		if(!currentAccount) return;
 		console.log("ready to claim for", currentAccount.address)
+		
+		const tx = new Transaction();
+		
+		tx.moveCall({
+			target: `${process.env.NEXT_PUBLIC_PACKAGE_ID}::abyss::mint_nft`,
+			arguments:[
+				tx.pure.string("AquaDrop Genesis Airdrop"),
+				tx.pure.string(genesis_image),
+				tx.pure.string("Your first gasless NFT claim"),
+				tx.pure.address(currentAccount.address),			
+			]
+		})
+
+		const { digest } = await signAndExecuteTransaction(
+			{
+				transaction: tx,
+				chain: 'sui:devnet',
+			},
+			{
+				onSuccess: (result) => {
+					console.log('executed transaction', result);
+				},
+			}
+		)
+		
 	}
 	
   // Prevent background scroll when sheet is open

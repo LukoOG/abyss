@@ -9,7 +9,7 @@ import { isEnokiNetwork, registerEnokiWallets } from '@mysten/enoki';
 const queryClient = new QueryClient()
 const { networkConfig } = createNetworkConfig({
 	testnet: { url: getFullnodeUrl('testnet') },
-	mainnet: { url: getFullnodeUrl('mainnet') },
+	devnet: { url: getFullnodeUrl('devnet') },
 });
 
 export default function SuiLayoutProvider (
@@ -17,7 +17,7 @@ export default function SuiLayoutProvider (
 ) {
     return(
     <QueryClientProvider client={queryClient}>
-        <SuiClientProvider networks={networkConfig} defaultNetwork='testnet'>
+        <SuiClientProvider networks={networkConfig} defaultNetwork='devnet'>
 			<RegisterEnokiWallets />
             <WalletProvider autoConnect={true}>
                 {children}
@@ -31,12 +31,11 @@ function RegisterEnokiWallets() {
 	const { client, network } = useSuiClientContext();
 	useEffect(() => {
 		if (!isEnokiNetwork(network)) return;
-		//console.log(process.env.NEXT_ENOKI_PUBLIC_KEY)
 		const { unregister } = registerEnokiWallets({
-			apiKey: "enoki_public_148f813114d558114e0b64ca5510b3e4",
+			apiKey: process.env.NEXT_PUBLIC_ENOKI_PUBLIC_KEY,
 			providers: {
 				google: {
-					clientId: process.env.NEXT_GOOGLE_CLIENT_ID!,
+					clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
 				}
 			},
 			client,
