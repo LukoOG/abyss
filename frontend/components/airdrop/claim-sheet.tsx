@@ -99,7 +99,7 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
 
 		const { result } = await execRes.json();
 		console.log(result)
-		const { resDigest } = result.result
+		const { digest: resDigest } = result
 		alert(`Nft minted to ${address}. Transaction digest: ${resDigest}`)
 	}
 	
