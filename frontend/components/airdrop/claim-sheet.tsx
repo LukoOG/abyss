@@ -13,10 +13,16 @@ import type { Airdrop } from "./types";
 import { AirdropMeta } from "./airdrop-meta";
 import { ClaimSteps } from "./claim-steps";
 import { enoki } from "@/lib/enoki";
-import { useConnectWallet, useSignAndExecuteTransaction, useCurrentAccount, useWallets } from '@mysten/dapp-kit';
-import { isEnokiWallet, AuthProvider } from '@mysten/enoki';
-import { type EnokiWallet } from '@mysten/enoki';
-import { Transaction } from '@mysten/sui/transactions';
+import {
+  useConnectWallet,
+  useSignAndExecuteTransaction,
+  useCurrentAccount,
+  useWallets,
+} from "@mysten/dapp-kit";
+import { isEnokiWallet, AuthProvider } from "@mysten/enoki";
+import { type EnokiWallet } from "@mysten/enoki";
+import { Transaction } from "@mysten/sui/transactions";
+import { toast } from "sonner";
 
 interface ClaimSheetProps {
   airdrop: Airdrop | null;
@@ -27,7 +33,7 @@ interface ClaimSheetProps {
 /**
  * Client component for airdrop claim detail sheet
  * "use client" required for: Sheet, ScrollArea, state, event handlers
- * 
+ *
  * Features:
  * - Mobile: Full-screen with sticky CTA at bottom
  * - Tablet/Desktop: Side panel overlay
@@ -35,55 +41,65 @@ interface ClaimSheetProps {
  * - Scrollable content with proper height calculation
  */
 export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
-	const currentAccount = useCurrentAccount();
-	const { mutate: connect } = useConnectWallet();
-	const { mutateAsync: signAndExecuteTransaction } = useSignAndExecuteTransaction();
-	
-	const wallets = useWallets().filter(isEnokiWallet);
-		
-	const walletsByProvider = wallets.reduce(
-		(map, wallet) => map.set(wallet.provider, wallet),
-		new Map<AuthProvider, EnokiWallet>(),
-	);
-	const googleWallet = walletsByProvider.get('google');
-	
-	const genesis_image = "https://api.dicebear.com/7.x/shapes/svg?seed=AquaDrop&size=300&backgroundColor=0d9488,10b981,059669"
-	
-	const handleClaimClick = async () => {
-		if(!currentAccount) return;
-		console.log("ready to claim for", currentAccount.address)
-		
-		const tx = new Transaction();
-		
-		tx.moveCall({
-			target: `${process.env.NEXT_PUBLIC_PACKAGE_ID}::abyss::mint_nft`,
-			arguments:[
-				tx.pure.string("AquaDrop Genesis Airdrop"),
-				tx.pure.string(genesis_image),
-				tx.pure.string("Your first gasless NFT claim"),
-				tx.pure.address(currentAccount.address),			
-			]
-		})
+  const currentAccount = useCurrentAccount();
+  const { mutate: connect } = useConnectWallet();
+  const { mutateAsync: signAndExecuteTransaction } =
+    useSignAndExecuteTransaction();
 
-		const { digest } = await signAndExecuteTransaction(
-			{
-				transaction: tx,
-				chain: 'sui:testnet',
-			},
-			{
-				onSuccess: (result) => {
-					console.log('executed transaction', result);
-					alert()
-				},
-				
-				onError: (error) => {
-					console.log(error)
-				},
-			}
-		)
-		
-	}
-	
+  const wallets = useWallets().filter(isEnokiWallet);
+
+  const walletsByProvider = wallets.reduce(
+    (map, wallet) => map.set(wallet.provider, wallet),
+    new Map<AuthProvider, EnokiWallet>()
+  );
+  const googleWallet = walletsByProvider.get("google");
+
+  const genesis_image =
+    "https://api.dicebear.com/7.x/shapes/svg?seed=AquaDrop&size=300&backgroundColor=0d9488,10b981,059669";
+
+  const handleClaimClick = async () => {
+    if (!currentAccount) return;
+    console.log("ready to claim for", currentAccount.address);
+
+    const tx = new Transaction();
+
+    tx.moveCall({
+      target: `${process.env.NEXT_PUBLIC_PACKAGE_ID}::abyss::mint_nft`,
+      arguments: [
+        tx.pure.string("AquaDrop Genesis Airdrop"),
+        tx.pure.string(genesis_image),
+        tx.pure.string("Your first gasless NFT claim"),
+        tx.pure.address(currentAccount.address),
+      ],
+    });
+
+    const { digest } = await signAndExecuteTransaction(
+      {
+        transaction: tx,
+        chain: "sui:testnet",
+      },
+      {
+        onSuccess: (result) => {
+          console.log("executed transaction", result);
+          toast.success(
+            `Transaction sent to ${shortAddress(currentAccount.address)}`,
+            {
+              description: `Your NFT claim has been processed successfully.`,
+            }
+          );
+        },
+
+        onError: (error) => {
+          console.log(error);
+          toast.error("Transaction failed", {
+            description:
+              "There was an error processing your claim. Please try again.",
+          });
+        },
+      }
+    );
+  };
+
   // Prevent background scroll when sheet is open
   useEffect(() => {
     if (isOpen) {
@@ -91,18 +107,22 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
     } else {
       document.body.style.overflow = "unset";
     }
-    
+
     return () => {
       document.body.style.overflow = "unset";
     };
   }, [isOpen]);
 
   if (!airdrop) return null;
-  
-  const shortAddress = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)}`
+
+  const shortAddress = (address: string) =>
+    `${address.slice(0, 6)}...${address.slice(-4)}`;
 
   return (
-    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Sheet
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+    >
       <SheetContent
         side="right"
         className="w-full sm:max-w-lg bg-black border-l border-gray-800 p-0 flex flex-col overflow-hidden"
@@ -207,43 +227,43 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
         </ScrollArea>
 
         {/* Sticky CTA Footer - Always visible */}
-		<div className="sticky bottom-0 flex-shrink-0 border-t border-gray-800 px-4 sm:px-6 py-3 sm:py-4 bg-black z-10">
-		  {!currentAccount ? (
-			// 🔐 Not signed in
-			googleWallet ? (
-			  <button
-				onClick={() => connect({ wallet: googleWallet })}
-				className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11 rounded-md"
-			  >
-				Sign in with Google
-			  </button>
-			) : (
-			  <p className="text-sm text-gray-400 text-center">
-				Google login unavailable
-			  </p>
-			)
-		  ) : (
-			// ✅ Signed in
-			<div className="space-y-2">
-			  {/* Connected address */}
-			  <div className="text-xs text-gray-400 text-center">
-				Connected as{" "}
-				<span className="text-white font-mono">
-				  {shortAddress(currentAccount.address)}
-				</span>
-			  </div>
+        <div className="sticky bottom-0 flex-shrink-0 border-t border-gray-800 px-4 sm:px-6 py-3 sm:py-4 bg-black z-10">
+          {!currentAccount ? (
+            // 🔐 Not signed in
+            googleWallet ? (
+              <button
+                onClick={() => connect({ wallet: googleWallet })}
+                className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11 rounded-md"
+              >
+                Sign in with Google
+              </button>
+            ) : (
+              <p className="text-sm text-gray-400 text-center">
+                Google login unavailable
+              </p>
+            )
+          ) : (
+            // ✅ Signed in
+            <div className="space-y-2">
+              {/* Connected address */}
+              <div className="text-xs text-gray-400 text-center">
+                Connected as{" "}
+                <span className="text-white font-mono">
+                  {shortAddress(currentAccount.address)}
+                </span>
+              </div>
 
-			  {/* Claim button */}
-			  <Button
-				className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11"
-				disabled={airdrop.status !== "live"}
-				onClick={handleClaimClick}
-			  >
-				{airdrop.status === "live" ? "Claim Now" : "Coming Soon"}
-			  </Button>
-			</div>
-		  )}
-		</div>
+              {/* Claim button */}
+              <Button
+                className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11"
+                disabled={airdrop.status !== "live"}
+                onClick={handleClaimClick}
+              >
+                {airdrop.status === "live" ? "Claim Now" : "Coming Soon"}
+              </Button>
+            </div>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   );
