@@ -80,7 +80,7 @@ const handleMint = async () => {
 		const { result } = await execRes.json();
 		const { digest: resDigest } = result
 	toast.success(
-				`Transaction sent to ${shortAddress(currentAccount.address)}`,
+				`Transaction sent to ${currentAccount.address}`,
 				{
 				  description: `You've successfully claimed 5 Abyss.`,
 				}

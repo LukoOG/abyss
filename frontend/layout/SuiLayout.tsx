@@ -30,7 +30,7 @@ export default function SuiLayoutProvider({
         defaultNetwork="testnet"
       >
         <RegisterEnokiWallets />
-        <WalletProvider autoConnect={true}>
+        <WalletProvider autoConnect={false}>
           {children}
           <Toaster />
         </WalletProvider>
