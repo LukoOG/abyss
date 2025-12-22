@@ -17,7 +17,9 @@ export default function AirdropPage() {
   const handleCreateAirdrop = (e: React.FormEvent) => {
     e.preventDefault();
     // Generate a mock airdrop link
-    const link = `${window.location.origin}/${Math.random().toString(36).substring(2, 15)}`;
+    const link = `${window.location.origin}/${Math.random()
+      .toString(36)
+      .substring(2, 15)}`;
     setGeneratedLink(link);
   };
 
@@ -64,7 +66,8 @@ export default function AirdropPage() {
             Send Crypto in One Click
           </h1>
           <p className="text-gray-400">
-            Create a shareable link to send crypto assets or messages. No wallet required for recipients.
+            Create a shareable link to send crypto assets or messages. No wallet
+            required for recipients.
           </p>
         </div>
 
@@ -73,7 +76,10 @@ export default function AirdropPage() {
           {/* Gradient Overlay */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-blue-500/5" />
 
-          <form onSubmit={handleCreateAirdrop} className="relative space-y-6">
+          <form
+            onSubmit={handleCreateAirdrop}
+            className="relative space-y-6"
+          >
             {/* Asset Type Selection */}
             <div className="space-y-3">
               <label className="text-sm font-medium text-gray-300">
@@ -101,7 +107,10 @@ export default function AirdropPage() {
             {/* Amount Field */}
             {assetType !== "message" && (
               <div className="space-y-3">
-                <label htmlFor="amount" className="text-sm font-medium text-gray-300">
+                <label
+                  htmlFor="amount"
+                  className="text-sm font-medium text-gray-300"
+                >
                   Amount {assetType === "nft" ? "(NFT ID or Quantity)" : ""}
                 </label>
                 <input
@@ -117,7 +126,10 @@ export default function AirdropPage() {
 
             {/* Recipients Field */}
             <div className="space-y-3">
-              <label htmlFor="recipients" className="text-sm font-medium text-gray-300">
+              <label
+                htmlFor="recipients"
+                className="text-sm font-medium text-gray-300"
+              >
                 Number of Recipients
               </label>
               <input
@@ -133,7 +145,10 @@ export default function AirdropPage() {
 
             {/* Message Field */}
             <div className="space-y-3">
-              <label htmlFor="message" className="text-sm font-medium text-gray-300">
+              <label
+                htmlFor="message"
+                className="text-sm font-medium text-gray-300"
+              >
                 Message (Optional)
               </label>
               <textarea
@@ -162,11 +177,15 @@ export default function AirdropPage() {
             <div className="mt-6 space-y-4 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-cyan-400" />
-                <h3 className="font-semibold text-white text-sm">Your Airdrop Link is Ready!</h3>
+                <h3 className="font-semibold text-white text-sm">
+                  Your Airdrop Link is Ready!
+                </h3>
               </div>
               <div className="flex flex-col gap-3">
                 <div className="overflow-hidden rounded-lg border border-gray-700 bg-black/50 px-4 py-3">
-                  <p className="truncate text-sm text-gray-400">{generatedLink}</p>
+                  <p className="truncate text-sm text-gray-400">
+                    {generatedLink}
+                  </p>
                 </div>
                 <Button
                   type="button"
@@ -189,7 +208,8 @@ export default function AirdropPage() {
                 </Button>
               </div>
               <p className="text-sm text-gray-400">
-                Share this link with your recipients. They can claim their airdrop with just one click!
+                Share this link with your recipients. They can claim their
+                airdrop with just one click!
               </p>
             </div>
           )}
