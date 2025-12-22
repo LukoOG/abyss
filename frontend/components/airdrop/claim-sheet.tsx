@@ -13,10 +13,11 @@ import type { Airdrop } from "./types";
 import { AirdropMeta } from "./airdrop-meta";
 import { ClaimSteps } from "./claim-steps";
 import { enoki } from "@/lib/enoki";
-import { useConnectWallet, useSignAndExecuteTransaction, useCurrentAccount, useWallets } from '@mysten/dapp-kit';
+import { useConnectWallet, useSignTransaction, useSignAndExecuteTransaction, useSuiClient, useCurrentAccount, useWallets } from '@mysten/dapp-kit';
 import { isEnokiWallet, AuthProvider } from '@mysten/enoki';
 import { type EnokiWallet } from '@mysten/enoki';
 import { Transaction } from '@mysten/sui/transactions';
+import { toBase64 } from "@mysten/sui/utils";
 
 interface ClaimSheetProps {
   airdrop: Airdrop | null;
@@ -38,6 +39,8 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
 	const currentAccount = useCurrentAccount();
 	const { mutate: connect } = useConnectWallet();
 	const { mutateAsync: signAndExecuteTransaction } = useSignAndExecuteTransaction();
+	const { mutateAsync: signTransaction } = useSignTransaction();
+	const client = useSuiClient();
 	
 	const wallets = useWallets().filter(isEnokiWallet);
 		
@@ -54,6 +57,7 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
 		console.log("ready to claim for", currentAccount.address)
 		
 		const tx = new Transaction();
+		const address = currentAccount.address;
 		
 		tx.moveCall({
 			target: `${process.env.NEXT_PUBLIC_PACKAGE_ID}::abyss::mint_nft`,
@@ -61,27 +65,42 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
 				tx.pure.string("AquaDrop Genesis Airdrop"),
 				tx.pure.string(genesis_image),
 				tx.pure.string("Your first gasless NFT claim"),
-				tx.pure.address(currentAccount.address),			
+				tx.pure.address(address),			
 			]
 		})
-
-		const { digest } = await signAndExecuteTransaction(
-			{
-				transaction: tx,
-				chain: 'sui:testnet',
-			},
-			{
-				onSuccess: (result) => {
-					console.log('executed transaction', result);
-					alert()
-				},
-				
-				onError: (error) => {
-					console.log(error)
-				},
-			}
-		)
 		
+		tx.setSender(address);
+		
+		const txBytes = await tx.build({ client, onlyTransactionKind: true })
+
+		const sponsorRes = await fetch("/api/enoki/sponsor", {
+		  method: "POST",
+		  headers: { "Content-Type": "application/json" },
+		  body: JSON.stringify({
+			txBytes: toBase64(txBytes),
+			sender: address,
+			network: "testnet",
+		  }),
+		});
+
+		const { bytes, digest } = await sponsorRes.json();
+		
+		const { signature } = await signTransaction({
+			transaction: bytes
+		})
+		const execRes = await fetch("/api/enoki/execute", {
+		  method: "POST",
+		  headers: { "Content-Type": "application/json" },
+		  body: JSON.stringify({
+			digest,
+			signature,
+		  }),
+		});
+
+		const { result } = await execRes.json();
+		console.log(result)
+		const { resDigest } = result.result
+		alert(`Nft minted to ${address}. Transaction digest: ${resDigest}`)
 	}
 	
   // Prevent background scroll when sheet is open
