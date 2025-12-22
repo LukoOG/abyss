@@ -7,6 +7,7 @@ import { Plus, Search, Gift, Globe } from "lucide-react";
 import { AirdropCard } from "./airdrop-card";
 import { ClaimSheet } from "./claim-sheet";
 import type { Airdrop, TimelineItem } from "./types";
+import Link from "next/link";
 
 // Mock airdrop data
 const AIRDROP_CARDS: Airdrop[] = [
@@ -94,15 +95,18 @@ export default function AirdropsSection() {
         ? "pending"
         : "completed",
     content: (
-      <AirdropCard airdrop={airdrop} onClaimClick={setSelectedAirdrop} />
+      <AirdropCard
+        airdrop={airdrop}
+        onClaimClick={setSelectedAirdrop}
+      />
     ),
   }));
 
   return (
     <>
       {/* Main container with overflow control */}
-      <div className="bg-black min-h-screen text-white p-4 sm:p-6 overflow-x-hidden">
-        <div className="max-w-7xl mx-auto">
+      <div className="bg-[#352939] min-h-screen text-white p-4 sm:p-6 overflow-x-hidden">
+        <div className="max-w-7xl mx-auto min-h-screen">
           {/* Responsive Grid Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
             {/* Left Section - Airdrops Timeline (takes 2 columns on desktop) */}
@@ -116,9 +120,15 @@ export default function AirdropsSection() {
                   <Button
                     size="sm"
                     className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white"
+                    asChild
                   >
-                    <Plus size={16} className="mr-2" />
-                    Create Airdrop
+                    <Link href="/airdrop">
+                      <Plus
+                        size={16}
+                        className="mr-2"
+                      />
+                      Create Airdrop
+                    </Link>
                   </Button>
                   <button className="text-gray-400 hover:text-white p-2">
                     <Search size={20} />
@@ -127,16 +137,22 @@ export default function AirdropsSection() {
               </div>
 
               {/* Timeline with cards */}
-              <Timeline items={timelineItems} showTimestamps={false} />
+              <Timeline
+                items={timelineItems}
+                showTimestamps={false}
+              />
             </div>
 
             {/* Right Section - Sidebar (1 column on desktop, full width on mobile) */}
             <div className="lg:col-span-1 min-w-0">
-              <div className="lg:sticky lg:top-5">
+              <div className="lg:sticky lg:top-5 lg:h-screen">
                 {/* Stats Card */}
                 <div className="bg-gradient-to-br from-gray-900 to-black border border-gray-700 rounded-lg p-6 overflow-hidden">
                   <div className="w-14 h-14 rounded-full bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center mb-4">
-                    <Gift size={28} className="text-white" />
+                    <Gift
+                      size={28}
+                      className="text-white"
+                    />
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-white">
                     Web3 Made Easy

@@ -21,8 +21,8 @@ export function HeroSection() {
                 </h1>
                 <p className="mt-8 max-w-2xl text-balance text-lg">
                   Send crypto assets or messages via a simple link. The receiver
-                  needs no wallet, no gas fees, and no crypto knowledge, just one
-                  click to claim.
+                  needs no wallet, no gas fees, and no crypto knowledge, just
+                  one click to claim.
                 </p>
 
                 <div className="mt-8 flex flex-col items-center justify-center gap-2 sm:flex-row lg:justify-start">
@@ -57,7 +57,7 @@ export function HeroSection() {
                 className="size-full object-cover"
                 src="/sky-bg.png"
               />
-              <div className="bg-gradient-to-r from-background absolute inset-y-0 left-0 w-1/2"></div>
+              <div className="bg-gradient-to-r from-[#352939] absolute inset-y-0 left-0 w-1/2"></div>
               <ProgressiveBlur
                 className="pointer-events-none absolute left-0 top-0 h-full w-1/2"
                 direction="left"
@@ -66,16 +66,14 @@ export function HeroSection() {
             </div>
           </div>
         </section>
-        <section className="bg-background pb-2">
+        {/* <section className="bg-[#352939] pb-2">
           <div className="group relative m-auto max-w-7xl px-6">
             <div className="flex flex-col items-center md:flex-row">
               <div className="md:max-w-44 md:border-r md:pr-6">
                 <p className="text-end text-sm">Powering the best teams</p>
               </div>
               <div className="relative py-6 md:w-[calc(100%-11rem)]">
-                <InfiniteSlider
-                  gap={112}
-                >
+                <InfiniteSlider gap={112}>
                   <div className="flex">
                     <img
                       className="mx-auto h-5 w-fit dark:invert"
@@ -152,8 +150,8 @@ export function HeroSection() {
                   </div>
                 </InfiniteSlider>
 
-                <div className="bg-gradient-to-r from-background absolute inset-y-0 left-0 w-20"></div>
-                <div className="bg-gradient-to-l from-background absolute inset-y-0 right-0 w-20"></div>
+                <div className="bg-gradient-to-r from-[#352939] absolute inset-y-0 left-0 w-20"></div>
+                <div className="bg-gradient-to-l from-[#352939] absolute inset-y-0 right-0 w-20"></div>
                 <ProgressiveBlur
                   className="pointer-events-none absolute left-0 top-0 h-full w-20"
                   direction="left"
@@ -167,7 +165,7 @@ export function HeroSection() {
               </div>
             </div>
           </div>
-        </section>
+        </section> */}
       </main>
     </>
   );

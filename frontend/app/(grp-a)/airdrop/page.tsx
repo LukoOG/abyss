@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Send, Sparkles, Copy, Check } from "lucide-react";
+import { Send, Sparkles, Copy, Check, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
@@ -13,6 +13,18 @@ export default function AirdropPage() {
   const [message, setMessage] = useState("");
   const [generatedLink, setGeneratedLink] = useState("");
   const [copied, setCopied] = useState(false);
+  const [imagePreview, setImagePreview] = useState("/fallback.png");
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleCreateAirdrop = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,14 +44,31 @@ export default function AirdropPage() {
   return (
     <div className="col-span-3 grid grid-cols-3 gap-5 w-full">
       {/* Left Sidebar */}
-      <div className="col-span-1 space-y-3 sticky top-24 h-[calc(100vh-7rem)]">
-        <Image
-          src={"/fallback.png"}
-          alt="Create Airdrop"
-          width={400}
-          height={400}
-          className="rounded-md shadow"
-        />
+      <div className="col-span-1 space-y-3 sticky top-24 h-screen">
+        <div className="relative group">
+          <Image
+            src={imagePreview}
+            alt="Create Airdrop"
+            width={400}
+            height={400}
+            className="rounded-md shadow object-cover"
+          />
+          <input
+            type="file"
+            id="image-upload"
+            accept="image/*"
+            onChange={handleImageUpload}
+            className="hidden"
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => document.getElementById("image-upload")?.click()}
+            className="absolute bottom-3 right-5 z-100 rounded-full bg-black/60 border-gray-700 hover:bg-black/80 p-2 py-3 transition-all"
+          >
+            <Camera />
+          </Button>
+        </div>
         <div>
           <p className="text-gray-400 text-sm border-b-2 py-2">Why Airdrop?</p>
           <div className="space-y-2 mt-3">
@@ -72,9 +101,9 @@ export default function AirdropPage() {
         </div>
 
         {/* Form Card */}
-        <div className="relative overflow-hidden rounded-2xl border border-gray-700 bg-gradient-to-br from-gray-900/50 to-black/30 p-6 shadow-xl backdrop-blur-xl">
+        <div className="relative overflow-hidden">
           {/* Gradient Overlay */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-blue-500/5" />
+          <div className="pointer-events-none absolute inset-0" />
 
           <form
             onSubmit={handleCreateAirdrop}
