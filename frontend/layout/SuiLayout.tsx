@@ -38,7 +38,6 @@ export default function SuiLayoutProvider({
     </QueryClientProvider>
   );
 }
-}
 
 function RegisterEnokiWallets() {
   const { client, network } = useSuiClientContext();
