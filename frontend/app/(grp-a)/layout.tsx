@@ -38,37 +38,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               <ArrowLeft className="h-4 w-4" />
               Back to Home
             </Link>
-          </div>
-          <div className="flex items-center gap-4">
-            {/* timer section */}
-            <p className="text-gray-400 text-sm">{currentTime}</p>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="p-0! hover:bg-transparent"
-              asChild
-            >
-              <Link href="/airdrop"> Create Airdrop </Link>
-            </Button>
-            <Button
-              variant={"ghost"}
-              size={"sm"}
-              className="p-0! hover:bg-transparent"
-              title="Search"
-            >
-              <Search size={16} />
-            </Button>
-            <Button
-              variant={"ghost"}
-              size={"sm"}
-              className="p-0! hover:bg-transparent relative"
-              title="Notification"
-            >
-              <Bell size={16} />
-              <span className="absolute top-2 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
-            </Button>
-            <ProfileDropdown />
-          </div>
+			</div>
         </div>
       </header>
       <div className="h-screen overflow-auto hide-scrollbar">
