@@ -1,9 +1,98 @@
+"use client";
+
 import { Button } from '@/components/ui/button';
 import { MapPin } from 'lucide-react';
 import Image from 'next/image';
-import React from 'react'
+import {
+  useConnectWallet,
+  useSignTransaction,
+  useSignAndExecuteTransaction,
+  useSuiClient,
+  useCurrentAccount,
+  useWallets,
+} from "@mysten/dapp-kit";
+import { isEnokiWallet, AuthProvider } from "@mysten/enoki";
+import { type EnokiWallet } from "@mysten/enoki";
+import { Transaction } from "@mysten/sui/transactions";
+import { toBase64 } from "@mysten/sui/utils";
+import { toast } from "sonner";
 
 const page = () => {
+	  const currentAccount = useCurrentAccount();
+	  const { mutate: connect } = useConnectWallet();
+	  const { mutateAsync: signAndExecuteTransaction } = useSignAndExecuteTransaction();
+	    const { mutateAsync: signTransaction } = useSignTransaction();
+  const client = useSuiClient();
+  const wallets = useWallets().filter(isEnokiWallet);
+
+  const walletsByProvider = wallets.reduce(
+    (map, wallet) => map.set(wallet.provider, wallet),
+    new Map<AuthProvider, EnokiWallet>()
+  );
+  const googleWallet = walletsByProvider.get("google");
+    const shortAddress = (address: string) =>
+    `${address.slice(0, 6)}...${address.slice(-4)}`;
+const handleMint = async () => {
+	try{
+		if(!currentAccount) return;
+		console.log("ready to claim for", currentAccount.address)
+
+		const tx = new Transaction();
+		const address = currentAccount.address;
+
+		tx.moveCall({
+			target: `${process.env.NEXT_PUBLIC_PACKAGE_ID}::abyss::mint_abyss`,
+			arguments:[
+				tx.object(process.env.NEXT_PUBLIC_TREASURE_CAP!),
+				tx.pure.u64(5e6),
+				tx.pure.address(address),			
+			]
+		})
+
+		tx.setSender(address);
+
+		const txBytes = await tx.build({ client, onlyTransactionKind: true })
+
+		const sponsorRes = await fetch("/api/enoki/sponsor", {
+		  method: "POST",
+		  headers: { "Content-Type": "application/json" },
+		  body: JSON.stringify({
+			txBytes: toBase64(txBytes),
+			sender: address,
+			network: "testnet",
+		  }),
+		});
+
+		const { bytes, digest } = await sponsorRes.json();
+
+		const { signature } = await signTransaction({
+			transaction: bytes
+		})
+		const execRes = await fetch("/api/enoki/execute", {
+		  method: "POST",
+		  headers: { "Content-Type": "application/json" },
+		  body: JSON.stringify({
+			digest,
+			signature,
+		  }),
+		});
+
+		const { result } = await execRes.json();
+		const { digest: resDigest } = result
+	toast.success(
+				`Transaction sent to ${shortAddress(currentAccount.address)}`,
+				{
+				  description: `You've successfully claimed 5 Abyss.`,
+				}
+			  )
+	} catch(error){
+		console.error(error)
+		toast.error("Transaction failed", {
+            description:
+              "There was an error processing your claim. Please try again.",
+          });
+	}
+};
   return (
     <>
       <div className="col-span-1 space-y-3 sticky top-24 h-[calc(100vh-7rem)]">
@@ -64,12 +153,40 @@ const page = () => {
             <Button className="w-full rounded-none rounded-bl-md">
               Connect Wallet
             </Button>
-            <Button
-              variant={"outline"}
-              className="w-full rounded-none rounded-br-md"
-            >
-              Sign In with Google
-            </Button>
+{!currentAccount ? (
+            // 🔐 Not signed in
+            googleWallet ? (
+              <button
+                onClick={() => connect({ wallet: googleWallet })}
+                className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11 rounded-md"
+              >
+                Sign in with Google
+              </button>
+            ) : (
+              <p className="text-sm text-gray-400 text-center">
+                Google login unavailable
+              </p>
+            )
+          ) : (
+            // ✅ Signed in
+            <div className="space-y-2">
+              {/* Connected address */}
+              <div className="text-xs text-gray-400 text-center">
+                Connected as{" "}
+                <span className="text-white font-mono">
+                  {shortAddress(currentAccount.address)}
+                </span>
+              </div>
+
+              {/* Claim button */}
+              <Button
+                className="w-full bg-white text-black hover:bg-gray-100 font-medium h-10 sm:h-11"
+                onClick={handleMint}
+              >
+               Claim!!
+              </Button>
+            </div>
+          )}
           </div>
         </div>
       </div>

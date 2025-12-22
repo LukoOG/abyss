@@ -29,9 +29,7 @@ export default function AirdropPage() {
   const handleCreateAirdrop = (e: React.FormEvent) => {
     e.preventDefault();
     // Generate a mock airdrop link
-    const link = `${window.location.origin}/${Math.random()
-      .toString(36)
-      .substring(2, 15)}`;
+    const link = `${window.location.origin}/claim/0xe7db2d28c7331174d226217ebadcd063d780dfa7caa67323432d0a19b07ac845::abyss::ABYSS`;
     setGeneratedLink(link);
   };
 

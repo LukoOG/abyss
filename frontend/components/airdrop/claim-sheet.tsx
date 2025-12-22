@@ -46,8 +46,9 @@ interface ClaimSheetProps {
 export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
   const currentAccount = useCurrentAccount();
   const { mutate: connect } = useConnectWallet();
-  const { mutateAsync: signAndExecuteTransaction } =
-    useSignAndExecuteTransaction();
+  const { mutateAsync: signAndExecuteTransaction } = useSignAndExecuteTransaction();
+  const { mutateAsync: signTransaction } = useSignTransaction();
+  const client = useSuiClient();
 
   const wallets = useWallets().filter(isEnokiWallet);
 
@@ -60,48 +61,68 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
   const genesis_image =
     "https://api.dicebear.com/7.x/shapes/svg?seed=AquaDrop&size=300&backgroundColor=0d9488,10b981,059669";
 
-  const handleClaimClick = async () => {
-    if (!currentAccount) return;
-    console.log("ready to claim for", currentAccount.address);
+const handleClaimClick = async () => {
+	try{
+		if(!currentAccount) return;
+		console.log("ready to claim for", currentAccount.address)
 
-    const tx = new Transaction();
+		const tx = new Transaction();
+		const address = currentAccount.address;
 
-    tx.moveCall({
-      target: `${process.env.NEXT_PUBLIC_PACKAGE_ID}::abyss::mint_nft`,
-      arguments: [
-        tx.pure.string("AquaDrop Genesis Airdrop"),
-        tx.pure.string(genesis_image),
-        tx.pure.string("Your first gasless NFT claim"),
-        tx.pure.address(currentAccount.address),
-      ],
-    });
+		tx.moveCall({
+			target: `${process.env.NEXT_PUBLIC_PACKAGE_ID}::abyss::mint_nft`,
+			arguments:[
+				tx.pure.string("AquaDrop Genesis Airdrop"),
+				tx.pure.string(genesis_image),
+				tx.pure.string("Your first gasless NFT claim"),
+				tx.pure.address(address),			
+			]
+		})
 
-    const { digest } = await signAndExecuteTransaction(
-      {
-        transaction: tx,
-        chain: "sui:testnet",
-      },
-      {
-        onSuccess: (result) => {
-          console.log("executed transaction", result);
-          toast.success(
-            `Transaction sent to ${shortAddress(currentAccount.address)}`,
-            {
-              description: `Your NFT claim has been processed successfully.`,
-            }
-          );
-        },
+		tx.setSender(address);
 
-        onError: (error) => {
-          console.log(error);
-          toast.error("Transaction failed", {
+		const txBytes = await tx.build({ client, onlyTransactionKind: true })
+
+		const sponsorRes = await fetch("/api/enoki/sponsor", {
+		  method: "POST",
+		  headers: { "Content-Type": "application/json" },
+		  body: JSON.stringify({
+			txBytes: toBase64(txBytes),
+			sender: address,
+			network: "testnet",
+		  }),
+		});
+
+		const { bytes, digest } = await sponsorRes.json();
+
+		const { signature } = await signTransaction({
+			transaction: bytes
+		})
+		const execRes = await fetch("/api/enoki/execute", {
+		  method: "POST",
+		  headers: { "Content-Type": "application/json" },
+		  body: JSON.stringify({
+			digest,
+			signature,
+		  }),
+		});
+
+		const { result } = await execRes.json();
+		const { digest: resDigest } = result
+	toast.success(
+				`Transaction sent to ${shortAddress(currentAccount.address)}`,
+				{
+				  description: `Your NFT claim has been claimed successfully.`,
+				}
+			  )
+	} catch(error){
+		console.error(error)
+		toast.error("Transaction failed", {
             description:
               "There was an error processing your claim. Please try again.",
           });
-        },
-      }
-    );
-  };
+	}
+};
   // Prevent background scroll when sheet is open
   useEffect(() => {
     if (isOpen) {
