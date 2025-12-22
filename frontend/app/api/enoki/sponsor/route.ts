@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 
 const enokiClient = new EnokiClient({
   apiKey: process.env.ENOKI_PRIVATE_KEY!,
-  network: "testnet", 
 });
 
 export async function POST(req: Request){
