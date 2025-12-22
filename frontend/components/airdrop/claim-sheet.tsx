@@ -13,15 +13,11 @@ import type { Airdrop } from "./types";
 import { AirdropMeta } from "./airdrop-meta";
 import { ClaimSteps } from "./claim-steps";
 import { enoki } from "@/lib/enoki";
-import {
-  useConnectWallet,
-  useSignAndExecuteTransaction,
-  useCurrentAccount,
-  useWallets,
-} from "@mysten/dapp-kit";
-import { isEnokiWallet, AuthProvider } from "@mysten/enoki";
-import { type EnokiWallet } from "@mysten/enoki";
-import { Transaction } from "@mysten/sui/transactions";
+import { useConnectWallet, useSignTransaction, useSignAndExecuteTransaction, useSuiClient, useCurrentAccount, useWallets } from '@mysten/dapp-kit';
+import { isEnokiWallet, AuthProvider } from '@mysten/enoki';
+import { type EnokiWallet } from '@mysten/enoki';
+import { Transaction } from '@mysten/sui/transactions';
+import { toBase64 } from "@mysten/sui/utils";
 import { toast } from "sonner";
 
 interface ClaimSheetProps {
@@ -99,7 +95,6 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
       }
     );
   };
-
   // Prevent background scroll when sheet is open
   useEffect(() => {
     if (isOpen) {
