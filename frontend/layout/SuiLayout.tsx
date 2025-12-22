@@ -9,7 +9,7 @@ import { isEnokiNetwork, registerEnokiWallets } from '@mysten/enoki';
 const queryClient = new QueryClient()
 const { networkConfig } = createNetworkConfig({
 	testnet: { url: getFullnodeUrl('testnet') },
-	devnet: { url: getFullnodeUrl('devnet') },
+	//devnet: { url: getFullnodeUrl('devnet') },
 });
 
 export default function SuiLayoutProvider (

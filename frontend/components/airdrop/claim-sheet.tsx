@@ -68,11 +68,16 @@ export function ClaimSheet({ airdrop, isOpen, onClose }: ClaimSheetProps) {
 		const { digest } = await signAndExecuteTransaction(
 			{
 				transaction: tx,
-				chain: 'sui:devnet',
+				chain: 'sui:testnet',
 			},
 			{
 				onSuccess: (result) => {
 					console.log('executed transaction', result);
+					alert()
+				},
+				
+				onError: (error) => {
+					console.log(error)
 				},
 			}
 		)
