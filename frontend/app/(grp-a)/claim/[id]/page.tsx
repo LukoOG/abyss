@@ -43,7 +43,7 @@ const handleMint = async () => {
 		tx.moveCall({
 			target: `${process.env.NEXT_PUBLIC_PACKAGE_ID}::abyss::mint_abyss`,
 			arguments:[
-				tx.object(process.env.NEXT_PUBLIC_TREASURE_CAP!),
+				tx.object(process.env.NEXT_PUBLIC_TREASURY_CAP!),
 				tx.pure.u64(5e6),
 				tx.pure.address(address),			
 			]

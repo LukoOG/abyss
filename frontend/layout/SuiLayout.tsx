@@ -43,6 +43,7 @@ function RegisterEnokiWallets() {
   const { client, network } = useSuiClientContext();
   useEffect(() => {
     if (!isEnokiNetwork(network)) return;
+	//console.log( `${window.location.origin}/callback/`)
     const { unregister } = registerEnokiWallets({
       apiKey: process.env.NEXT_PUBLIC_ENOKI_PUBLIC_KEY!,
       providers: {
